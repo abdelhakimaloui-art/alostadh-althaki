@@ -174,17 +174,36 @@ if(!name||!email){alert('يرجى إدخال الاسم والبريد الإل�
 alert('تم استلام بيانات التسجيل التجريبية. التسجيل الحقيقي سيضاف في المرحلة القادمة.');
 show(role);
 }
+function getClasses(){
+return JSON.parse(localStorage.getItem('schoolClasses')||'[]');
+}
+
 function createClass(){
 let name=document.getElementById('classname').value.trim();
-if(!name){alert('اكتب اسم القسم');return}
+if(!name){
+alert('اكتب اسم القسم');
+return;
+}
+let classes=getClasses();
 let code=Math.random().toString(36).substring(2,8).toUpperCase();
-document.getElementById('classresult').textContent='رمز القسم التجريبي: '+code;
+while(classes.some(c=>c.code===code)){
+code=Math.random().toString(36).substring(2,8).toUpperCase();
 }
-function joinClass(){
-let code=document.getElementById('classcode').value.trim();
-document.getElementById('joinresult').textContent=code?'تم إدخال الرمز. سيتم تفعيل التحقق الحقيقي لاحقاً.':'يرجى إدخال رمز القسم.';
+classes.push({name:name,code:code});
+localStorage.setItem('schoolClasses',JSON.stringify(classes));
+document.getElementById('classresult').textContent=
+'تم إنشاء القسم: '+name+' | رمز الانضمام: '+code;
 }
-show('home');
+
+function joinClass()
+let code=document.getElementById('classcode').value.trim().toUpperCase();
+let classes=getClasses();
+let found=classes.find(c=>c.code===code);
+document.getElementById('joinresult').textContent=
+found?'تم العثور على القسم: '+found.name:'رمز القسم غير موجود.';
+}
+
+{show('home');
 </script>
 </body>
 </html>
